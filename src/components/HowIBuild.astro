@@ -1,0 +1,106 @@
+---
+/**
+ * One request moving through five stages. The build step is the only one an AI does, and the only one on-premises.
+ * Describes the method only: no product, model, machine, item or client names, and no numbers.
+ * The panel stays dark in light mode on purpose.
+ */
+const stages = [
+  { name: 'Intake', who: 'Person', text: 'Someone asks for something and says why it matters.' },
+  { name: 'Discovery', who: 'Person', text: 'A person scopes it, says what done looks like, and releases it.' },
+  { name: 'Build', who: 'AI', text: 'The AI builds what was released. If something is unclear, it stops and asks.' },
+  { name: 'Test', who: 'Person', text: 'After an automated review, a person checks it against the request.' },
+  { name: 'Release', who: 'Person', text: 'A person approves it before it goes live.' },
+];
+---
+
+<figure class="flow">
+  <div class="panel">
+    <div class="lane cloud"><p class="lane-name"><b>Cloud</b> Work tracking, code, approvals, audit trail</p></div>
+    <div class="lane local"><p class="lane-name"><b>On-premises</b> AI compute</p></div>
+    <svg class="track" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M10,0 H30 C44,0 40,100 50,100 C60,100 56,0 70,0 H90" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <span class="item" aria-hidden="true"></span>
+    <ol>
+      {stages.map((s) => (
+        <li class:list={{ ai: s.who === 'AI' }}>
+          <span class="node" aria-hidden="true">
+            {s.who === 'AI'
+              ? <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"></rect><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path></svg>
+              : <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-5 4-7 8-7s7 2 8 7"></path></svg>}
+          </span>
+          <h3>{s.name}</h3>
+          <p class="who">{s.who}</p>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</figure>
+
+<style>
+  .flow { --green: #2fd57b; --amber: #f2b544; --blue: #4aa8e8; --text: #cfdcd4; --dim: #93a69c; --frame: #1d2c27; margin: 0 auto; max-width: 1120px; }
+  .panel { position: relative; background: #090f0d; border: 1px solid var(--frame); border-radius: 12px; overflow: hidden; color: var(--text); }
+  .lane { height: 250px; padding: 16px 20px; }
+  .local { background: #0c1a14; border-top: 1px dashed #2c5a43; }
+  .lane-name { font-size: 0.9rem; color: var(--dim); }
+  .lane-name b { color: var(--text); margin-right: 0.5rem; }
+
+  /* The track joins the centers of the five nodes: y 84 in the cloud lane, y 334 in the local lane. */
+  .track { position: absolute; left: 0; top: 84px; width: 100%; height: 250px; overflow: visible; }
+  .track path { fill: none; stroke: #3d5b4e; stroke-width: 2; stroke-dasharray: 3 6; }
+
+  ol { list-style: none; position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); pointer-events: none; }
+  li { padding: 60px 14px 0; text-align: center; }
+  li.ai { padding-top: 310px; }
+  li p { font-size: 0.875rem; line-height: 1.5; color: var(--text); max-width: 22ch; margin: 0 auto; }
+  li .who { color: var(--blue); font-weight: 600; margin: 0.1rem auto 0.35rem; }
+  li.ai .who { color: var(--green); }
+  li.ai p { max-width: 30ch; }
+  h3 { font-size: 1.1rem; font-weight: 600; margin-top: 0.6rem; }
+  .node { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: #0c1512; border: 2px solid var(--blue); }
+  .ai .node { border-color: var(--green); background: #10301f; }
+  .node svg { width: 24px; height: 24px; fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; }
+  .ai .node svg { stroke: var(--green); }
+
+  .item { position: absolute; z-index: 1; width: 34px; height: 22px; margin: -11px 0 0 -17px; border-radius: 4px; background: var(--amber); box-shadow: 0 0 0 4px rgba(242, 181, 68, 0.2); left: 10%; top: 84px; opacity: 0; }
+  .item::before { content: ''; position: absolute; left: 6px; right: 6px; top: 6px; height: 2px; background: #4a3305; box-shadow: 0 5px 0 #4a3305; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .item { animation: travel 14s ease-in-out infinite; }
+  }
+  /* It waits at each node, tucked under the icon, and is visible while it moves. */
+  @keyframes travel {
+    0% { left: 10%; top: 84px; opacity: 0; }
+    3% { left: 10%; top: 84px; opacity: 1; }
+    14% { left: 30%; top: 84px; opacity: 1; }
+    22% { left: 30%; top: 84px; opacity: 1; }
+    25% { left: 37.6%; top: 123px; opacity: 1; animation-timing-function: linear; }
+    28% { left: 41.5%; top: 209px; opacity: 1; animation-timing-function: linear; }
+    31% { left: 44.6%; top: 295px; opacity: 1; animation-timing-function: linear; }
+    34% { left: 50%; top: 334px; opacity: 1; }
+    54% { left: 50%; top: 334px; opacity: 1; }
+    57% { left: 55.4%; top: 295px; opacity: 1; animation-timing-function: linear; }
+    60% { left: 58.5%; top: 209px; opacity: 1; animation-timing-function: linear; }
+    63% { left: 62.4%; top: 123px; opacity: 1; animation-timing-function: linear; }
+    66% { left: 70%; top: 84px; opacity: 1; }
+    76% { left: 70%; top: 84px; opacity: 1; }
+    88% { left: 90%; top: 84px; opacity: 1; }
+    95% { left: 90%; top: 84px; opacity: 1; }
+    100% { left: 90%; top: 84px; opacity: 0; }
+  }
+  .node { position: relative; z-index: 2; }
+
+  @media (max-width: 1040px) {
+    .lane, .track, .item { display: none; }
+    ol { position: static; display: block; padding: 8px 0; }
+    li, li.ai { display: grid; grid-template-columns: 48px 1fr; column-gap: 16px; padding: 14px 18px; text-align: left; }
+    li.ai { background: #0c1a14; border-block: 1px dashed #2c5a43; padding-block: 18px; }
+    .node { grid-row: 1 / 4; margin: 0; }
+    h3 { margin: 0; }
+    li p, li.ai p { margin: 0; max-width: none; font-size: 0.95rem; }
+    li .who { margin: 0 0 0.25rem; }
+    li .who::after { content: ' · in the cloud'; color: var(--dim); font-weight: 400; }
+    li.ai .who::after { content: ' · on-premises'; }
+  }
+</style>

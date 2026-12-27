@@ -1,327 +1,279 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import Terminal from '../components/Terminal.astro';
-import InteractiveTerminal from '../components/InteractiveTerminal.astro';
-import LivingLoop from '../components/LivingLoop.astro';
+import HowIBuild from '../components/HowIBuild.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteNav from '../components/SiteNav.astro';
+import events from '../data/events.json';
+import { isoDay, longDate, readingTime, visibleNotes } from '../data/notes';
+import { DESCRIPTION, DESK, EMAIL, LINKEDIN, PROOF, ROLE, TITLE } from '../data/profile';
+import heroWide from '../assets/hero-wide.jpg';
+import heroClose from '../assets/hero-close.jpg';
+import aboutPhoto from '../assets/about.jpg';
+import cesPhoto from '../assets/lenovo-tech-world.png';
+
+// Hero photo: the full scene on wide screens, a closer crop of the same photo on phones.
+const set = (src: ImageMetadata, format: 'avif' | 'webp', widths: number[]) => getImage({ src, format, widths });
+const wide = await Promise.all([set(heroWide, 'avif', [640, 960, 1280, 1800]), set(heroWide, 'webp', [640, 960, 1280, 1800])]);
+const close = await Promise.all([set(heroClose, 'avif', [480, 780, 1170]), set(heroClose, 'webp', [480, 780, 1170])]);
+const heroFallback = await getImage({ src: heroWide, format: 'jpeg', width: 1280 });
+
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+
+// Events sort themselves: future dates go to Upcoming, the rest to Recent. Checked at every build.
+type Event = { name: string; start: string; end?: string; when: string; place: string };
+const byDate = [...(events as Event[])].sort((a, b) => b.start.localeCompare(a.start));
+const upcoming = byDate.filter((e) => (e.end ?? e.start) >= today).reverse();
+const recent = byDate.filter((e) => (e.end ?? e.start) < today);
+
+// The newest note written here is featured. Everything else is listed below it.
+const notes = await visibleNotes();
+const featured = notes.find((n) => !n.data.url);
+const earlier = notes.filter((n) => n !== featured);
 ---
 
-<Layout 
-    title="DeJon Gaines | Technology Transformation Leader" 
-    description="Enterprise AI by day. Personal AI by conviction."
->
-  <!-- Navigation -->
-  <nav>
-    <div class="container">
-      <div class="nav-content">
-        <a href="/" class="logo">DG</a>
-        <div class="nav-links">
-          <a href="#about">About</a>
-          <a href="#focus">Focus</a>
-          <a href="#lab">The Lab</a>
-          <a href="#notes">Field Notes</a>
-          <a href="#events">Events</a>
-          <a href="#engage">Connect</a>
-          <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
-        </div>
-      </div>
-    </div>
-  </nav>
+<Layout title={TITLE} description={DESCRIPTION}>
+  <SiteNav />
 
-  <!-- Hero Section -->
   <main>
     <section class="hero">
       <div class="container">
         <div class="hero-grid">
           <div class="hero-content">
             <h1><span class="gradient-name">DeJon Gaines</span></h1>
-            <div class="subtitle">Chief Technology Officer | AI &amp; CX Transformation</div>
-            <div class="subtitle-alt">Enterprise AI by day. Personal AI by conviction.</div>
+            <p class="subtitle">{ROLE}</p>
+            <p class="headline"><span>Enterprises buy AI.</span> <span>People adopt it.</span></p>
             <p class="tagline">
-              Digital transformation used to mean 18-month roadmaps and PowerPoint milestones. Now I watch enterprises generate measurable value in days, sometimes hours.
+              I lead technology transformation at enterprise scale, and I write about what it takes to make AI work for the people who use it.
             </p>
-            <p class="tagline">
-              But the shift I can't stop thinking about is smaller, and closer to home: what happens when one person puts real AI infrastructure into their own life. Not a chatbot tab in a browser — an AI chief of staff I built and host myself, running on a supercomputer next to my desk.
-            </p>
-            <p class="tagline">
-              That's the experiment I'm living. This site is where I write down what I'm learning.
-            </p>
-            <div class="impact-areas">
-              <span class="impact-item">Agentic AI in Production</span>
-              <span class="impact-item">The Small Model Thesis</span>
-              <span class="impact-item">AI in Everyday Life</span>
-            </div>
+            <ul class="proof">
+              {PROOF.map((p) => (
+                <li>
+                  <strong><span data-count={p.count}>{p.count.toLocaleString('en-US')}</span>{p.after}</strong>
+                  <span>{p.label}</span>
+                </li>
+              ))}
+            </ul>
             <div class="hero-cta">
-              <a href="#engage" class="btn btn-primary">Let's Talk</a>
-              <a href="#lab" class="btn btn-outline">See the Lab</a>
+              <a href="#notes" class="btn btn-primary">Read the Latest</a>
+              <a href="#engage" class="btn btn-outline">Join the Conversation</a>
             </div>
           </div>
-          <div class="hero-terminal">
-            <Terminal />
-          </div>
+          <picture class="hero-photo">
+            <source media="(max-width: 768px)" type="image/avif" srcset={close[0].srcSet.attribute} sizes="100vw" width="1170" height="878" />
+            <source media="(max-width: 768px)" type="image/webp" srcset={close[1].srcSet.attribute} sizes="100vw" width="1170" height="878" />
+            <source type="image/avif" srcset={wide[0].srcSet.attribute} sizes="(max-width: 1200px) 52vw, 610px" />
+            <source type="image/webp" srcset={wide[1].srcSet.attribute} sizes="(max-width: 1200px) 52vw, 610px" />
+            <img src={heroFallback.src} width="1280" height="960" alt="DeJon Gaines seated for a video interview, with studio lights and a microphone around him" fetchpriority="high" />
+          </picture>
         </div>
       </div>
     </section>
 
-    <!-- About Section -->
-    <section id="about" style="background: var(--bg-secondary); padding: 4rem 0;">
-      <div class="container">
-        <div style="display: grid; grid-template-columns: 400px 1fr; gap: 4rem; max-width: 1100px; margin: 0 auto; align-items: center;">
-          
-          <img src="/techworld.png" alt="DeJon Gaines at Lenovo Tech World" style="
-              width: 100%; 
-              height: 450px; 
-              border-radius: 12px; 
-              object-fit: cover; 
-              box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-          ">
-          
-          <div>
-            <p style="color: var(--text-secondary); line-height: 1.8; font-size: 1.05rem; margin-bottom: 1rem;">
-              I've spent twenty years inside technology transformations — first watching the analog world go digital in the early 2000s, then helping thousands of commercial and public-sector clients navigate what came after. The lesson never changed: transformation is never just about technology. It's about timing, scale, and adaptability.
-            </p>
-            <p style="color: var(--text-secondary); line-height: 1.8; font-size: 1.05rem; margin-bottom: 1rem;">
-              Lately the most interesting timing question isn't in the enterprise at all. Enterprises adopt AI with committees, pilots, and procurement cycles. A person adopts AI at the speed of curiosity. The gap between those two speeds is where I spend most of my thinking — because the individual who runs their life on AI today is the customer, employee, and executive every company will meet tomorrow.
-            </p>
-            <p style="color: var(--text-secondary); line-height: 1.8; font-size: 1.05rem;">
-              So I run the experiment on myself. My calendar, inbox, research, and household operations run through an AI I built and host at home. It makes me sharper at the day job, and it makes me a more honest advisor: I never recommend a pattern I haven't lived with.
-            </p>
-            <p style="color: var(--text-secondary); margin-top: 1.5rem; font-size: 0.95rem;">
-              20+ years enterprise technology · McKinsey Executive Leadership program · Lexington, Kentucky
-            </p>
-          </div>
+    <section id="notes" class="band">
+      <div class="container reveal">
+        <h2>Field Notes</h2>
+
+        {featured && (
+          <article class="featured">
+            <p class="note-meta">{featured.data.draft && 'Draft · '}<time datetime={isoDay(featured.data.date)}>{longDate(featured.data.date)}</time> · {featured.data.source} · {readingTime(featured.body)}</p>
+            <h3><a href={`/notes/${featured.id}/`}>{featured.data.title}</a></h3>
+            <p>{featured.data.summary}</p>
+            <a href={`/notes/${featured.id}/`} class="btn btn-primary" aria-label={`Read ${featured.data.title}`}>Read the note</a>
+          </article>
+        )}
+
+        <h3 class="group-label">Earlier Writing and Talks</h3>
+        <div class="notes-grid">
+          {earlier.map(({ id, data }) => (
+            <article class="note-card">
+              <p class="note-meta">{data.type} · {data.source} · <time datetime={isoDay(data.date)}>{longDate(data.date)}</time></p>
+              <h4>
+                {data.url
+                  ? <a href={data.url} target="_blank" rel="noopener">{data.title}<span class="sr-only"> (opens in a new tab)</span></a>
+                  : <a href={`/notes/${id}/`}>{data.title}</a>}
+              </h4>
+              <p>{data.summary}</p>
+            </article>
+          ))}
         </div>
+
+        <h3 class="group-label">On My Desk</h3>
+        <ul class="desk">{DESK.map((t) => <li>{t}</li>)}</ul>
       </div>
     </section>
 
-    <!-- Current Focus Section -->
     <section id="focus">
-      <div class="container">
-        <h2>What I'm Exploring Now</h2>
-        <p class="section-intro">
-          The questions I'm actively testing, and the conversations I'm having with leaders who want more than vendor promises.
-        </p>
-        
+      <div class="container reveal">
+        <h2>What I'm Exploring</h2>
         <div class="card-grid">
           <div class="card">
             <h3 class="card-title">Agentic AI in Production</h3>
             <p class="card-description">
-              Live-call handling agents with autonomous decision-making, deployed in real contact-center environments. The platforms have shipped; the scarce skill now is operating them — tuning against live conversations, proving quality with evidence, earning the right to automate the next call type. The gap between demo and production is where most AI initiatives die; I work in that gap.
+              The platforms have shipped. The scarce skill now is running them: tuning against real conversations, proving quality with evidence, and earning the right to automate the next step.
             </p>
+            <a class="ask" href="#engage">Where does your organization draw the line on what AI can decide alone?</a>
           </div>
-
           <div class="card">
             <h3 class="card-title">The Small Model Thesis</h3>
             <p class="card-description">
-              Purpose-trained 14B-class models are outperforming giants on domain-specific work — faster inference, better economics. The same thesis powers my house: small local models handle voice and latency-sensitive work; frontier models handle heavy reasoning. Purpose-trained beats general-purpose at production scale, whether production is a call center or a kitchen.
+              Small models trained for a purpose can beat much larger ones on domain-specific work, with faster responses and better economics. Not every problem needs the biggest model.
             </p>
+            <a class="ask" href="#engage">What would you run locally if you could?</a>
           </div>
-
           <div class="card">
             <h3 class="card-title">AI in Everyday Life</h3>
             <p class="card-description">
-              The most under-reported AI story is personal: people quietly using AI to manage health, money, family logistics, and learning. I'm building and documenting a full personal AI stack — and mapping what individual adoption tells us about where the enterprise wave goes next.
+              People are quietly using AI to manage health, money, family logistics and learning. They bring those habits and expectations to work, and to every company they buy from.
             </p>
+            <a class="ask" href="#engage">What has AI changed in your own routine that your company hasn't caught up to?</a>
           </div>
         </div>
-
-        <div style="text-align: center; margin-top: 3rem; padding: 2rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
-          <p style="color: var(--text-secondary); font-size: 1rem; line-height: 1.7;">
-            These questions drive my keynotes, advisory work, and the experiments running in my lab. If you're past the theoretical frameworks and want a conversation grounded in what actually works, <a href="#engage" style="color: var(--text-primary); font-weight: 600;">let's connect</a>.
-          </p>
-        </div>
       </div>
     </section>
 
-  <!-- The Lab Section -->
-<section class="ai-lab" id="lab">
-  <div class="container">
-    <h2>🧪 The Lab</h2>
-    <p class="section-intro">This is where I pressure-test what everyone else is pitching. Real hardware, real workloads, real results — not vendor demos.</p>
-
-    <p class="lab-intro">
-      Most AI labs live in datacenters. Mine lives in my home office in Lexington: an NVIDIA DGX Spark (GB10, 128GB unified memory) running a stack I've built to answer one question — how much of a life can one person delegate to AI they own and host themselves?
-    </p>
-
-    <LivingLoop />
-
-    <p class="ll-caption">
-      A conversation is the inner loop: speech in, reasoning across knowledge, memory, and tools, speech out — in under a second. The outer loop is what separates a production system from a demo: every conversation is captured and scored against evidence, and what's learned flows back in — better prompts, better routing, better answers. The next conversation is better than the last, provably, release over release. And the same two loops run at both scales: enterprise, and the machine next to my desk.
-    </p>
-
-    <div class="cos-block">
-      <h3>The chief-of-staff experiment</h3>
-      <p>
-        The centerpiece is an AI chief of staff I built and host myself. It talks with me in real time — a voice loop with sub-3-second round-trips, running entirely on local models, so the conversation never leaves the house — and it quietly keeps the operational side of my life moving so my attention goes where it matters.
-      </p>
-    </div>
-
-    <div class="lab-stats">
-      <div class="lab-stat"><span class="ls-v">&lt;3s</span><span class="ls-k">voice round-trip, fully local</span></div>
-      <div class="lab-stat"><span class="ls-v">128GB</span><span class="ls-k">unified memory at the edge</span></div>
-      <div class="lab-stat"><span class="ls-v">0</span><span class="ls-k">cloud round-trips required for a conversation</span></div>
-      <div class="lab-stat"><span class="ls-v">1</span><span class="ls-k">human, many agents</span></div>
-    </div>
-
-    <div class="lab-footnote">
-      <p>The same architecture patterns — edge inference, agent orchestration, small-model economics — are what I deploy for enterprises through Digital Gaines LLC: conversational AI platforms in weeks, not quarters, at 40–60% lower inference cost.</p>
-    </div>
-  </div>
-</section>
-
-    <!-- Field Notes Section -->
-    <section id="notes">
-      <div class="container">
-        <h2>Field Notes</h2>
-        <p class="section-intro">
-          Writing from inside the experiment — what the personal AI stack actually does, what it costs, and what it predicts. <span class="notes-soon">Coming soon.</span>
+    <section class="ai-lab" id="lab">
+      <div class="container reveal">
+        <h2>How I Build with AI</h2>
+        <p class="lab-intro">
+          AI does the building. People make the decisions. Every request starts with a person, gets scoped by a person, and is released before any AI touches it. Nothing goes live until a person approves it.
         </p>
 
-        <div class="notes-grid">
-          <article class="note-card">
-            <span class="note-badge">Coming soon</span>
-            <h3>"I Hired an AI Chief of Staff. I Also Built It."</h3>
-            <p>What changes when your assistant lives in your house, not in a browser tab.</p>
-          </article>
-          <article class="note-card">
-            <span class="note-badge">Coming soon</span>
-            <h3>"The Kitchen-Table Datacenter"</h3>
-            <p>What a DGX Spark at home actually costs, actually does, and actually can't.</p>
-          </article>
-          <article class="note-card">
-            <span class="note-badge">Coming soon</span>
-            <h3>"Enterprises Buy AI. People Adopt It."</h3>
-            <p>Why individual adoption runs years ahead of corporate adoption, and what that predicts.</p>
-          </article>
-        </div>
-      </div>
-    </section>
+        <HowIBuild />
 
-<!-- Events Section -->
-<section id="events" style="background: var(--bg-secondary);">
-  <div class="container">
-    <h2>Events</h2>
-    <p class="section-intro">
-      Where I'll be, and where I've been. Pressure-testing new ideas and connecting with leaders who are building, not just buying.
-    </p>
-
-    <p style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.25rem;">Upcoming</p>
-
-    <div class="card-grid">
-      <!-- Genesys Xperience -->
-      <div class="card" style="border-left: 4px solid #00a4ef;">
-        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-          <span style="font-size: 2rem;">🌐</span>
+        <div class="rules">
           <div>
-            <h3 class="card-title" style="margin: 0;">Genesys Xperience</h3>
-            <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">September 1–3, 2026 | Wynn Las Vegas | Las Vegas, NV</p>
+            <h3>No release, no work</h3>
+            <p>The AI only works on what a person has released. A request sitting in the queue is not permission.</p>
+          </div>
+          <div>
+            <h3>Unclear means ask</h3>
+            <p>When a rule is missing, the AI stops, lays out the options and waits. It does not guess.</p>
+          </div>
+          <div>
+            <h3>Some decisions stay with people</h3>
+            <p>Production, spending, permissions and protected data always come back to a person, however sure the AI is.</p>
+          </div>
+          <div>
+            <h3>The model can be swapped</h3>
+            <p>The build step isn't tied to one model. It can use a hosted model, or an open-weight one running entirely on local hardware.</p>
+          </div>
+          <div>
+            <h3>Sensitive data stays under my control</h3>
+            <p>It stays in an environment I control, whether that is on-premises, a dedicated cloud tenant or both.</p>
+          </div>
+          <div>
+            <h3>It all goes on the record</h3>
+            <p>Every request, change and approval is tracked in Azure DevOps, so every change can be traced back to the person who released it.</p>
           </div>
         </div>
-        <p class="card-description">
-          The CX+AI Event of the Year. Genesys Xperience brings together the practitioners, architects, and leaders shaping the next generation of customer experience. A chance to see where conversational AI and cloud contact center technology intersect in production at scale.
-        </p>
-        <div style="margin-top: 1rem;">
-          <span style="color: var(--text-secondary); font-size: 0.85rem;">📍 Wynn Las Vegas</span>
+
+        <div class="lessons">
+          <h3 class="group-label">What I learned</h3>
+          <ol>
+            <li>Vague requests come back wrong. Say what done looks like before the work starts.</li>
+            <li>Check the result yourself. Don't rely on the AI's summary of its own work.</li>
+            <li>Test the case you skipped last time, not only the one you know works.</li>
+          </ol>
         </div>
       </div>
-    </div>
+    </section>
 
-    <p class="booking-line">
-      <a href="#engage"><em>Booking Q4 2026 / 2027 — speaking on agentic AI and personal AI infrastructure →</em></a>
-    </p>
-
-    <div style="text-align: center; margin-top: 2rem; padding: 1.5rem; background: var(--bg-primary); border-radius: 8px; border: 1px solid var(--border-color);">
-      <p style="color: var(--text-secondary); font-size: 1rem; line-height: 1.7;">
-        <strong style="color: var(--text-primary);">Attending one of these events?</strong> I'm always up for a conversation with leaders who are building something real. Let's connect.
-      </p>
-      <a href="#engage" class="btn btn-primary" style="margin-top: 1rem;">Get in Touch</a>
-    </div>
-
-    <!-- Recent engagements -->
-    <div style="margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
-      <p style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem;">Recent</p>
-      <ul style="list-style: none; padding: 0; margin: 0;">
-        <li style="color: var(--text-muted); font-size: 0.9rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color);">CCW Las Vegas 2026 — June 2026 · Las Vegas, NV</li>
-        <li style="color: var(--text-muted); font-size: 0.9rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color);">Microsoft AI Tour — April 29, 2026 · Atlanta, GA</li>
-        <li style="color: var(--text-muted); font-size: 0.9rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color);">Microsoft AI Tour — January 21, 2026 · New York, NY</li>
-        <li style="color: var(--text-muted); font-size: 0.9rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color);">The DEX Advantage — January 14, 2026 · Cincinnati, OH</li>
-        <li style="color: var(--text-muted); font-size: 0.9rem; padding: 0.5rem 0;">Lenovo Tech World @ CES — January 6, 2026 · Las Vegas, NV</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-    <!-- Engage Section -->
-    <section id="engage">
-      <div class="container">
-        <h2>Let's Connect</h2>
-        <div class="engage-content">
-          <p class="section-intro">
-            The best insights I've gained have come from conversations with people solving hard problems. If you're navigating transformation, exploring AI strategy, or just want to exchange ideas, I'm always open to connecting.
-          </p>
-          <div class="card-grid">
-            <div class="card">
-              <h3 class="card-title">Speaking &amp; Workshops</h3>
-              <p class="card-description">
-                Agentic AI in production, the small-model thesis, and a newer talk I'm loving: what happens when AI moves into everyday life.
-              </p>
-            </div>
-            <div class="card">
-              <h3 class="card-title">Advisory</h3>
-              <p class="card-description">
-                AI strategy, platform modernization, and CX transformation through Digital Gaines LLC.
-              </p>
-            </div>
-            <div class="card">
-              <h3 class="card-title">Peer Conversations</h3>
-              <p class="card-description">
-                If you're running your own personal-AI experiment, I want to compare notes. Seriously.
-              </p>
-            </div>
+    <section id="events">
+      <div class="container reveal">
+        <h2>Events</h2>
+        <div class="events">
+          <div>
+            {upcoming.length > 0 && <h3 class="group-label">Upcoming</h3>}
+            {[upcoming, recent].map((list, i) => list.length > 0 && (
+              <>
+                {i === 1 && <h3 class="group-label">Recent</h3>}
+                <ul class="event-list">
+                  {list.map((e) => (
+                    <li>
+                      <span class="event-name">{e.name}</span>
+                      <span class="event-meta"><time datetime={e.start}>{e.when}</time> · {e.place}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ))}
           </div>
-          <div class="contact-info">
-            <p class="location">Based in Lexington, Kentucky</p>
-            <div class="contact-buttons">
-              <a href="https://www.linkedin.com/in/dejon-gaines" target="_blank" class="btn btn-primary">Get in Touch</a>
-              <a href="https://www.linkedin.com/in/dejon-gaines" target="_blank" class="btn btn-outline">LinkedIn</a>
-            </div>
+          <figure>
+            <Image src={cesPhoto} alt="DeJon Gaines in front of the main stage at Lenovo Tech World at CES" widths={[400, 640, 960]} sizes="(max-width: 900px) 92vw, 420px" />
+            <figcaption>At Lenovo Tech World @ CES, January 2026</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="band">
+      <div class="container reveal">
+        <div class="about">
+          <Image src={aboutPhoto} alt="DeJon Gaines" widths={[400, 640, 800, 1200]} sizes="(max-width: 768px) 92vw, 400px" class="about-photo" />
+          <div class="about-text">
+            <h2>About</h2>
+            <p>
+              I have spent more than twenty years leading technology transformation for organizations in healthcare, financial services, government, telecom and retail. The lesson has not changed: transformation is about timing, scale and people, and technology comes after that.
+            </p>
+            <p>
+              I stay hands-on. I run my own AI lab, so what I write comes from systems I have built and lived with.
+            </p>
+            <p class="credentials">McKinsey Executive Leadership Program · Lexington, Kentucky</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="engage">
+      <div class="container reveal">
+        <h2>Join the Conversation</h2>
+        <p class="section-intro">I'm more interested in a good exchange than an audience. Tell me what you're seeing.</p>
+        <div class="card-grid">
+          <div class="card">
+            <h3 class="card-title">Discuss</h3>
+            <p class="card-description">The conversation continues on LinkedIn. Add your view.</p>
+            <a class="btn btn-primary" href={LINKEDIN} target="_blank" rel="noopener">Find me on LinkedIn</a>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Suggest a Topic</h3>
+            <p class="card-description">What should I test or write about next?</p>
+            <a class="btn btn-outline" href={`mailto:${EMAIL}?subject=Field%20Notes%20idea`}>Email an idea</a>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Compare Notes</h3>
+            <p class="card-description">Running your own AI experiments, or leading a team through them? I'd like to hear how it's going.</p>
+            <a class="btn btn-outline" href={`mailto:${EMAIL}?subject=Comparing%20notes`}>Email me</a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-copyright">
-          © 2026 DeJon Gaines. All rights reserved.
-        </div>
-        <div class="footer-links">
-          <a href="https://www.linkedin.com/in/dejon-gaines" target="_blank">LinkedIn</a>
-          </div>
-      </div>
-    </div>
-  </footer>
-  <InteractiveTerminal />
+  <SiteFooter />
+
+<script>
+  // Gentle entrance and count-up. Skipped entirely when the visitor asks for reduced motion.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => seen.observe(el));
+
+    document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+      const goal = Number(el.dataset.count), start = performance.now();
+      const step = (t: number) => {
+        const k = Math.min(1, (t - start) / 1100);
+        el.textContent = Math.round(goal * (1 - (1 - k) ** 3)).toLocaleString('en-US');
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+</script>
 
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
-
   /* ---- Hero ---- */
-  .subtitle-alt {
-    font-size: 1.05rem;
-    color: var(--text-muted);
-    font-family: 'JetBrains Mono', monospace;
-    letter-spacing: 0.01em;
-    margin-bottom: 1.5rem;
-  }
-  /* Three chips on one row: the hero grid column caps at 536px, and the
-     inherited chip sizing needs 606px. Trimmed to ~516px, scoped to the hero.
-     Below the container's max width the column narrows and they wrap. */
-  .hero-content .impact-areas { gap: 0.65rem; }
-  .hero-content .impact-item { font-size: 0.85rem; padding: 0.4rem 0.7rem; }
-
   .hero-content .tagline { font-size: 1.1rem; margin-bottom: 1.25rem; }
   .hero-content .tagline:last-of-type { margin-bottom: 2rem; }
 
@@ -334,80 +286,12 @@ import LivingLoop from '../components/LivingLoop.astro';
   .lab-intro {
     text-align: center;
     max-width: 760px;
-    margin: 0 auto 2.5rem;
+    margin: 0 auto 1.5rem;
     color: var(--text-secondary);
     line-height: 1.8;
   }
-
-  .ll-caption {
-    max-width: 860px;
-    margin: 1.75rem auto 0;
-    color: var(--text-secondary);
-    font-size: 0.95rem;
-    line-height: 1.8;
-    text-align: center;
-  }
-
-  .cos-block {
-    max-width: 860px;
-    margin: 2.5rem auto 0;
-    padding: 1.75rem;
-    background: var(--bg-primary);
-    border: 1px solid var(--border-color);
-    border-left: 4px solid #2fd57b;
-    border-radius: 8px;
-  }
-  .cos-block h3 {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--text-muted);
-    margin-bottom: 0.75rem;
-    font-weight: 600;
-  }
-  .cos-block p { color: var(--text-secondary); line-height: 1.8; margin: 0; }
-
-  .lab-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 1rem;
-    margin-top: 2rem;
-  }
-  .lab-stat {
-    padding: 1.5rem 1.25rem;
-    background: var(--bg-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-  .ls-v {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 2rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    line-height: 1.1;
-  }
-  .ls-k { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; }
-
-  .lab-footnote {
-    margin-top: 2rem;
-    padding: 1.5rem;
-    background: var(--bg-primary);
-    border-radius: 8px;
-    border-left: 4px solid var(--accent-color);
-  }
-  .lab-footnote p { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin: 0; }
 
   /* ---- Field Notes ---- */
-  .notes-soon {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-  }
   .notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem; }
   .note-card {
     padding: 1.75rem;
@@ -417,19 +301,6 @@ import LivingLoop from '../components/LivingLoop.astro';
     transition: border-color 0.3s, transform 0.2s;
   }
   .note-card:hover { border-color: var(--accent-color); transform: translateY(-2px); }
-  .note-badge {
-    display: inline-block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--text-muted);
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    padding: 0.2rem 0.55rem;
-    margin-bottom: 1rem;
-  }
-  .note-card h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); line-height: 1.45; margin-bottom: 0.6rem; }
   .note-card p { color: var(--text-secondary); font-size: 0.92rem; line-height: 1.65; margin: 0; }
 
   /* ---- Focus + Connect card grids ----
@@ -448,19 +319,91 @@ import LivingLoop from '../components/LivingLoop.astro';
     #engage .card-grid { grid-template-columns: repeat(3, 1fr); }
   }
 
-  /* ---- Connect ---- */
-  #engage .contact-info { margin-top: 3rem; }
-  #engage .location { margin-bottom: 1rem; }
-  .contact-buttons { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
-
-  /* ---- Events ---- */
-  .booking-line { margin-top: 1.5rem; }
-  .booking-line a { color: var(--text-secondary); text-decoration: none; font-size: 0.95rem; }
-  .booking-line a:hover { color: var(--accent-color); }
-
   @media (max-width: 768px) {
     .notes-grid { grid-template-columns: 1fr; }
-    .lab-stats { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ---- Added Dec 2026 ---- */
+  .hero-grid { grid-template-columns: 1fr 1.1fr; gap: 2.5rem; }
+  .hero-photo { display: block; }
+  .hero-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  }
+  .hero-cta { align-items: center; flex-wrap: wrap; }
+  .proof { list-style: none; display: grid; grid-template-columns: repeat(2, max-content); gap: 1rem 2rem; margin-bottom: 1.75rem; }
+  .proof li { display: flex; flex-direction: column; border-left: 3px solid var(--accent-color); padding-left: 0.75rem; }
+  .proof strong { font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; color: var(--text-primary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .proof span { font-size: 0.85rem; line-height: 1.4; color: var(--text-secondary); }
+  .proof strong span { font-size: inherit; color: inherit; }
+
+  .band { background: var(--bg-secondary); }
+
+  .about { display: grid; grid-template-columns: 400px 1fr; gap: 4rem; max-width: 1100px; margin: 0 auto; align-items: center; }
+  .about-photo { width: 100%; height: 500px; object-fit: cover; object-position: 50% 20%; border-radius: 12px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); }
+  .about-text h2 { margin-bottom: 1.5rem; }
+  .about-text p { color: var(--text-secondary); line-height: 1.8; font-size: 1.05rem; margin-bottom: 1rem; }
+  .about-text .credentials { font-size: 0.95rem; line-height: 1.7; margin: 1.25rem 0 0; }
+
+  .headline { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--text-primary); margin: 1.25rem 0 1rem; text-wrap: balance; }
+  .headline span { display: inline-block; }
+  .card { display: flex; flex-direction: column; align-items: flex-start; }
+  .card .btn { margin-top: auto; }
+  .ask { margin-top: auto; color: var(--accent-color); font-weight: 600; line-height: 1.5; text-underline-offset: 4px; }
+
+  .featured { padding: 2.5rem; background: var(--bg-primary); border: 1px solid var(--accent-color); border-radius: 12px; margin-bottom: 3rem; }
+  .featured h3 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); line-height: 1.25; margin-bottom: 0.75rem; text-wrap: balance; }
+  .featured h3 a { color: var(--text-primary); text-decoration: none; }
+  .featured h3 a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .featured > p { color: var(--text-secondary); font-size: 1.1rem; max-width: 65ch; margin-bottom: 1.5rem; }
+  .featured .note-meta { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+  .desk { list-style: none; }
+  .desk li { color: var(--text-secondary); font-size: 1.05rem; padding: 0.35rem 0; }
+
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.75rem 3rem; max-width: 1000px; margin: 2.5rem auto 0; }
+  .rules h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; }
+  .rules p { color: var(--text-secondary); line-height: 1.7; }
+
+  .lessons { max-width: 1000px; margin: 2.5rem auto 0; }
+  .lessons ol { padding-left: 1.3rem; display: grid; gap: 0.75rem; }
+  .lessons li { color: var(--text-secondary); line-height: 1.7; }
+  .group-label { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 0 0 1rem; }
+  .notes-grid + .group-label, .event-list + .group-label { margin-top: 2.5rem; }
+  .note-meta { font-family: 'JetBrains Mono', monospace; }
+  .note-card .note-meta { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+  .note-card h4 { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); line-height: 1.45; margin-bottom: 0.6rem; }
+  .note-card h4 a { color: inherit; text-underline-offset: 4px; }
+  .note-card h4 a:hover { color: var(--accent-color); }
+
+  .events { display: grid; grid-template-columns: 1fr 420px; gap: 3.5rem; align-items: start; }
+  .events figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .events figcaption { color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.6rem; }
+  .event-list { list-style: none; }
+  .event-list li { padding: 0.9rem 0; border-bottom: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 0.15rem; }
+  .event-name { color: var(--text-primary); font-weight: 600; }
+  .event-meta { color: var(--text-secondary); font-size: 0.95rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    :global(.js) .reveal.in { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 900px) {
+    .events { grid-template-columns: 1fr; gap: 2.5rem; }
+    .events figure { max-width: 480px; }
+  }
+  @media (max-width: 768px) {
+    .hero { padding: 2rem 0 3rem; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .hero-photo { order: -1; }
+    .proof { grid-template-columns: 1fr; gap: 0.75rem; }
+    .hero-cta { align-items: stretch; text-align: center; }
+    .about { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .about-photo { height: 420px; }
   }
 </style>
 </Layout>
