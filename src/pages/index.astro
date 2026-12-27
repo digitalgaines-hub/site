@@ -181,13 +181,13 @@ const earlier = notes.filter((n) => n !== featured);
 
     <section id="events">
       <div class="container reveal">
-        <h2>On Stage</h2>
+        <h2>Events</h2>
         <div class="events">
           <div>
             {upcoming.length > 0 && <h3 class="group-label">Upcoming</h3>}
             {[upcoming, recent].map((list, i) => list.length > 0 && (
               <>
-                {i === 1 && upcoming.length > 0 && <h3 class="group-label">Recent</h3>}
+                {i === 1 && <h3 class="group-label">Recent</h3>}
                 <ul class="event-list">
                   {list.map((e) => (
                     <li>
