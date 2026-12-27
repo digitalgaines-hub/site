@@ -17,10 +17,10 @@ const notes = defineCollection({
       source: z.string().default('digitalgaines.com'),
       url: z.string().url().optional(),
       question: z.string().optional(), // closing question to the reader
-      discuss: z.string().url().optional(), // the matching LinkedIn post, not the profile
+      discuss: z.string().url().optional(), // the matching LinkedIn post, not the profile; add it once posted
       image: z.string().optional(), // 1200x630 social preview, for example /og/my-post.jpg
     })
-    .refine((n) => n.url || n.draft || (n.question && n.discuss && n.image), 'a published note needs question, discuss and image'),
+    .refine((n) => n.url || n.draft || (n.question && n.image), 'a published note needs question and image'),
 });
 
 export const collections = { notes };
