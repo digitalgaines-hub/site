@@ -8,12 +8,6 @@ export const LINKEDIN = 'https://www.linkedin.com/in/dejon-gaines';
 
 // Hero proof strip. Approved by DeJon Dec 27, 2026. No financial figures on the site.
 export const PROOF = [
-  { count: 2000, after: '-person', label: 'global technology organization' },
-  { count: 2000, after: '+', label: 'enterprise clients' },
-];
-
-// Unpublished ideas, shown as plain text under "On My Desk".
-export const DESK = [
-  'Enterprises Buy AI. People Adopt It.',
-  "My AI Engineer Can't Ship Without Me",
+  { count: 2000, after: '-person', label: 'global technology organization led' },
+  { count: 2000, after: '+', label: 'enterprise clients served' },
 ];

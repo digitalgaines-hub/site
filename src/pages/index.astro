@@ -6,7 +6,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteNav from '../components/SiteNav.astro';
 import events from '../data/events.json';
 import { isoDay, longDate, readingTime, visibleNotes } from '../data/notes';
-import { DESCRIPTION, DESK, EMAIL, LINKEDIN, PROOF, ROLE, TITLE } from '../data/profile';
+import { DESCRIPTION, EMAIL, LINKEDIN, PROOF, ROLE, TITLE } from '../data/profile';
 import heroWide from '../assets/hero-wide.jpg';
 import heroClose from '../assets/hero-close.jpg';
 import aboutPhoto from '../assets/about.jpg';
@@ -97,38 +97,6 @@ const earlier = notes.filter((n) => n !== featured);
             </article>
           ))}
         </div>
-
-        <h3 class="group-label">On My Desk</h3>
-        <ul class="desk">{DESK.map((t) => <li>{t}</li>)}</ul>
-      </div>
-    </section>
-
-    <section id="focus">
-      <div class="container reveal">
-        <h2>What I'm Exploring</h2>
-        <div class="card-grid">
-          <div class="card">
-            <h3 class="card-title">Agentic AI in Production</h3>
-            <p class="card-description">
-              The platforms have shipped. The scarce skill now is running them: tuning against real conversations, proving quality with evidence, and earning the right to automate the next step.
-            </p>
-            <a class="ask" href="#engage">Where does your organization draw the line on what AI can decide alone?</a>
-          </div>
-          <div class="card">
-            <h3 class="card-title">The Small Model Thesis</h3>
-            <p class="card-description">
-              Small models trained for a purpose can beat much larger ones on domain-specific work, with faster responses and better economics. Not every problem needs the biggest model.
-            </p>
-            <a class="ask" href="#engage">What would you run locally if you could?</a>
-          </div>
-          <div class="card">
-            <h3 class="card-title">AI in Everyday Life</h3>
-            <p class="card-description">
-              People are quietly using AI to manage health, money, family logistics and learning. They bring those habits and expectations to work, and to every company they buy from.
-            </p>
-            <a class="ask" href="#engage">What has AI changed in your own routine that your company hasn't caught up to?</a>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -136,27 +104,19 @@ const earlier = notes.filter((n) => n !== featured);
       <div class="container reveal">
         <h2>How I Build with AI</h2>
         <p class="lab-intro">
-          AI does the building. People make the decisions. Every request starts with a person, gets scoped by a person, and is released before any AI touches it. Nothing goes live until a person approves it.
+          AI does the building. People make the decisions. Every request starts with a person, gets scoped by a person, and is approved before any AI touches it. Nothing goes live until a person approves it.
         </p>
 
         <HowIBuild />
 
         <div class="rules">
           <div>
-            <h3>No release, no work</h3>
-            <p>The AI only works on what a person has released. A request sitting in the queue is not permission.</p>
-          </div>
-          <div>
-            <h3>Unclear means ask</h3>
-            <p>When a rule is missing, the AI stops, lays out the options and waits. It does not guess.</p>
+            <h3>No approval, no work</h3>
+            <p>The AI only works on what a person has approved. A request sitting in the queue is not permission.</p>
           </div>
           <div>
             <h3>Some decisions stay with people</h3>
             <p>Production, spending, permissions and protected data always come back to a person, however sure the AI is.</p>
-          </div>
-          <div>
-            <h3>The model can be swapped</h3>
-            <p>The build step isn't tied to one model. It can use a hosted model, or an open-weight one running entirely on local hardware.</p>
           </div>
           <div>
             <h3>Sensitive data stays under my control</h3>
@@ -164,7 +124,7 @@ const earlier = notes.filter((n) => n !== featured);
           </div>
           <div>
             <h3>It all goes on the record</h3>
-            <p>Every request, change and approval is tracked in Azure DevOps, so every change can be traced back to the person who released it.</p>
+            <p>Every request, change and approval is tracked in Azure DevOps, so every change can be traced back to the person who approved it.</p>
           </div>
         </div>
 
@@ -175,6 +135,24 @@ const earlier = notes.filter((n) => n !== featured);
             <li>Check the result yourself. Don't rely on the AI's summary of its own work.</li>
             <li>Test the case you skipped last time, not only the one you know works.</li>
           </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="band">
+      <div class="container reveal">
+        <div class="about">
+          <Image src={aboutPhoto} alt="DeJon Gaines" widths={[400, 640, 800, 1200]} sizes="(max-width: 768px) 92vw, 400px" class="about-photo" />
+          <div class="about-text">
+            <h2>About</h2>
+            <p>
+              I have spent more than twenty years leading technology transformation for organizations in healthcare, financial services, government, telecom and retail. I've led global teams through that work, from the first client conversation to go-live. The lesson has not changed: transformation is about timing, scale and people, and technology comes after that.
+            </p>
+            <p>
+              I stay hands-on. I run my own AI lab, so what I write comes from systems I have built and lived with.
+            </p>
+            <p class="credentials">McKinsey Executive Leadership Program · Lexington, Kentucky</p>
+          </div>
         </div>
       </div>
     </section>
@@ -200,26 +178,37 @@ const earlier = notes.filter((n) => n !== featured);
             ))}
           </div>
           <figure>
-            <Image src={cesPhoto} alt="DeJon Gaines in front of the main stage at Lenovo Tech World at CES" widths={[400, 640, 960]} sizes="(max-width: 900px) 92vw, 420px" />
+            <Image src={cesPhoto} alt="DeJon Gaines in the seats at Lenovo Tech World at CES, with the stage behind him" widths={[400, 640, 960]} sizes="(max-width: 900px) 92vw, 420px" />
             <figcaption>At Lenovo Tech World @ CES, January 2026</figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <section id="about" class="band">
+    <section id="focus" class="band">
       <div class="container reveal">
-        <div class="about">
-          <Image src={aboutPhoto} alt="DeJon Gaines" widths={[400, 640, 800, 1200]} sizes="(max-width: 768px) 92vw, 400px" class="about-photo" />
-          <div class="about-text">
-            <h2>About</h2>
-            <p>
-              I have spent more than twenty years leading technology transformation for organizations in healthcare, financial services, government, telecom and retail. The lesson has not changed: transformation is about timing, scale and people, and technology comes after that.
+        <h2>What I'm Exploring</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h3 class="card-title">Agentic AI in Production</h3>
+            <p class="card-description">
+              The platforms have shipped. The scarce skill now is running them: tuning against real conversations, proving quality with evidence, and earning the right to automate the next step.
             </p>
-            <p>
-              I stay hands-on. I run my own AI lab, so what I write comes from systems I have built and lived with.
+            <a class="ask" href="#engage">Where does your organization draw the line on what AI can decide alone?</a>
+          </div>
+          <div class="card">
+            <h3 class="card-title">The Small Model Thesis</h3>
+            <p class="card-description">
+              Small models trained for a purpose can beat much larger ones on domain-specific work, with faster responses and better economics. Not every problem needs the biggest model.
             </p>
-            <p class="credentials">McKinsey Executive Leadership Program · Lexington, Kentucky</p>
+            <a class="ask" href="#engage">What would you run locally if you could?</a>
+          </div>
+          <div class="card">
+            <h3 class="card-title">AI in Everyday Life</h3>
+            <p class="card-description">
+              People are quietly using AI to manage health, money, family logistics and learning. They bring those habits and expectations to work, and to every company they buy from.
+            </p>
+            <a class="ask" href="#engage">What has AI changed in your own routine that your company hasn't caught up to?</a>
           </div>
         </div>
       </div>
@@ -278,7 +267,6 @@ const earlier = notes.filter((n) => n !== featured);
   .hero-content .tagline:last-of-type { margin-bottom: 2rem; }
 
   /* ---- The Lab ---- */
-  .ai-lab { background: var(--bg-secondary); }
   .ai-lab h2 { font-size: 2rem; font-weight: 600; margin-bottom: 0.75rem; text-align: center; }
   .ai-lab h2::after { left: 50%; transform: translateX(-50%); }
   .ai-lab .section-intro { text-align: center; max-width: 700px; margin: 0 auto 1.5rem; }
@@ -360,8 +348,6 @@ const earlier = notes.filter((n) => n !== featured);
   .featured h3 a:hover { text-decoration: underline; text-underline-offset: 6px; }
   .featured > p { color: var(--text-secondary); font-size: 1.1rem; max-width: 65ch; margin-bottom: 1.5rem; }
   .featured .note-meta { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; }
-  .desk { list-style: none; }
-  .desk li { color: var(--text-secondary); font-size: 1.05rem; padding: 0.35rem 0; }
 
   .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.75rem 3rem; max-width: 1000px; margin: 2.5rem auto 0; }
   .rules h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; }
@@ -371,7 +357,7 @@ const earlier = notes.filter((n) => n !== featured);
   .lessons ol { padding-left: 1.3rem; display: grid; gap: 0.75rem; }
   .lessons li { color: var(--text-secondary); line-height: 1.7; }
   .group-label { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 0 0 1rem; }
-  .notes-grid + .group-label, .event-list + .group-label { margin-top: 2.5rem; }
+  .event-list + .group-label { margin-top: 2.5rem; }
   .note-meta { font-family: 'JetBrains Mono', monospace; }
   .note-card .note-meta { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem; }
   .note-card h4 { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); line-height: 1.45; margin-bottom: 0.6rem; }
