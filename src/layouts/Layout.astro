@@ -1,10 +1,26 @@
 ---
+import { EMAIL, LINKEDIN } from '../data/profile';
+
 interface Props {
   title: string;
   description: string;
 }
 
 const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const preview = new URL('/og.jpg', Astro.site).href;
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'DeJon Gaines',
+  jobTitle: 'Chief Technology Officer',
+  url: Astro.site?.href,
+  image: preview,
+  email: `mailto:${EMAIL}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Lexington', addressRegion: 'KY', addressCountry: 'US' },
+  sameAs: [LINKEDIN],
+  knowsAbout: ['Artificial intelligence', 'Customer experience', 'Contact center platforms', 'Digital transformation'],
+};
 ---
 
 <!DOCTYPE html>
@@ -16,10 +32,31 @@ const { title, description } = Astro.props;
     <meta name="author" content="DeJon Gaines">
     
     <title>{title}</title>
+    <link rel="canonical" href={canonical}>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DeJon Gaines">
+    <meta property="og:url" content={canonical}>
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:image" content={preview}>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="DeJon Gaines seated for a video interview">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content={title}>
+    <meta name="twitter:description" content={description}>
+    <meta name="twitter:image" content={preview}>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+    <script is:inline>
+      // Before first paint: saved theme, and a flag that lets motion styles apply only when scripts run.
+      document.documentElement.dataset.theme = (() => { try { return localStorage.getItem('theme'); } catch { return null; } })() || 'dark';
+      document.documentElement.classList.add('js');
+    </script>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
     <slot />
@@ -39,7 +76,7 @@ const { title, description } = Astro.props;
         --bg-secondary: #f8f9fa;
         --text-primary: #2c3e50;
         --text-secondary: #5a6c7d;
-        --text-muted: #8899a6;
+        --text-muted: #5f6f7d;
         --border-color: #e8e8e8;
         --accent-color: #0366d6;
     }
@@ -49,7 +86,7 @@ const { title, description } = Astro.props;
         --bg-secondary: #161b22;
         --text-primary: #c9d1d9;
         --text-secondary: #8b949e;
-        --text-muted: #6e7681;
+        --text-muted: #8b949e;
         --border-color: #30363d;
         --accent-color: #58a6ff;
     }
@@ -70,6 +107,17 @@ const { title, description } = Astro.props;
         color: var(--text-primary);
         background: var(--bg-primary);
         font-size: 16px;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+        outline: 3px solid var(--accent-color);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+
+    section[id] {
+        scroll-margin-top: 4.5rem;
     }
 
     .container {
@@ -100,9 +148,6 @@ const { title, description } = Astro.props;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 2rem;
 }
 
 .logo {
@@ -245,7 +290,7 @@ const { title, description } = Astro.props;
     }
 
     .btn-primary {
-  background-color: #1e90ff;
+  background-color: #0b6bcb;
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -255,12 +300,12 @@ const { title, description } = Astro.props;
 }
 
 .btn-primary:hover {
-  background-color: #1c86ee;
+  background-color: #095aab;
 }
 
 .btn-outline {
-  border: 2px solid #1e90ff;
-  color: #1e90ff;
+  border: 2px solid var(--accent-color);
+  color: var(--accent-color);
   background: transparent;
   padding: 0.75rem 1.5rem;
   border-radius: 4px;
@@ -269,7 +314,7 @@ const { title, description } = Astro.props;
 }
 
 .btn-outline:hover {
-  background-color: #1e90ff;
+  background-color: #0b6bcb;
   color: white;
 }
 
@@ -628,21 +673,12 @@ const { title, description } = Astro.props;
         gap: 1.5rem;
     }
 
-    /* About section mobile - INDENTED TO MATCH */
-    #about > .container > div {
-        grid-template-columns: 1fr !important;
-        gap: 2rem !important;
-    }
-    
-    #about img {
-        height: 350px !important;
-    }
 }
 </style>
 
 <script>
     function initTheme() {
-        const theme = localStorage.getItem('theme') || 'dark';
+        const theme = document.documentElement.getAttribute('data-theme') || 'dark';
         document.documentElement.setAttribute('data-theme', theme);
     }
 
