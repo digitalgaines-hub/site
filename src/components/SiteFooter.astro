@@ -1,0 +1,24 @@
+---
+import { EMAIL, LINKEDIN, ROLE } from '../data/profile';
+const now = new Date();
+const today = now.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+---
+
+<footer>
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-copyright">
+        <p>© {today.slice(0, 4)} DeJon Gaines. {ROLE.replace(' | ', ', ')}.</p>
+        <p>Last updated <time datetime={today}>{now.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'America/New_York' })}</time></p>
+      </div>
+      <div class="footer-links">
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-copyright p { font-size: 0.95rem; }
+</style>

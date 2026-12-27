@@ -4,18 +4,20 @@ import { EMAIL, LINKEDIN } from '../data/profile';
 interface Props {
   title: string;
   description: string;
+  image?: string;
+  article?: string; // publish date, for article pages
 }
 
-const { title, description } = Astro.props;
+const { title, description, image = '/og.jpg', article } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const preview = new URL('/og.jpg', Astro.site).href;
+const preview = new URL(image, Astro.site).href;
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'DeJon Gaines',
-  jobTitle: 'Chief Technology Officer',
+  jobTitle: 'Technology Executive',
   url: Astro.site?.href,
-  image: preview,
+  image: new URL('/og.jpg', Astro.site).href,
   email: `mailto:${EMAIL}`,
   address: { '@type': 'PostalAddress', addressLocality: 'Lexington', addressRegion: 'KY', addressCountry: 'US' },
   sameAs: [LINKEDIN],
@@ -34,7 +36,8 @@ const person = {
     <title>{title}</title>
     <link rel="canonical" href={canonical}>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content={article ? 'article' : 'website'}>
+    {article && <meta property="article:published_time" content={article}>}
     <meta property="og:site_name" content="DeJon Gaines">
     <meta property="og:url" content={canonical}>
     <meta property="og:title" content={title}>
@@ -42,7 +45,7 @@ const person = {
     <meta property="og:image" content={preview}>
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="DeJon Gaines seated for a video interview">
+    <meta property="og:image:alt" content={article ? title : 'DeJon Gaines seated for a video interview'}>
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content={title}>
     <meta name="twitter:description" content={description}>

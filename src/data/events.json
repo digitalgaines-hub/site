@@ -1,7 +1,7 @@
 [
   { "name": "CCW Las Vegas", "start": "2026-06-01", "when": "June 2026", "place": "Las Vegas, NV" },
-  { "name": "Microsoft AI Tour", "start": "2026-04-29", "when": "April 29, 2026", "place": "Atlanta, GA", "role": "Speaker" },
-  { "name": "Microsoft AI Tour", "start": "2026-01-21", "when": "January 21, 2026", "place": "New York, NY", "role": "Speaker" },
-  { "name": "The DEX Advantage (Nexthink)", "start": "2026-01-14", "when": "January 14, 2026", "place": "Cincinnati, OH" },
-  { "name": "Lenovo Tech World @ CES", "start": "2026-01-06", "when": "January 6, 2026", "place": "Las Vegas, NV", "role": "Speaker" }
+  { "name": "Microsoft AI Tour", "start": "2026-04-29", "when": "April 29, 2026", "place": "Atlanta, GA" },
+  { "name": "Microsoft AI Tour", "start": "2026-01-21", "when": "January 21, 2026", "place": "New York, NY" },
+  { "name": "The DEX Advantage", "start": "2026-01-14", "when": "January 14, 2026", "place": "Cincinnati, OH" },
+  { "name": "Lenovo Tech World @ CES", "start": "2026-01-06", "when": "January 6, 2026", "place": "Las Vegas, NV" }
 ]

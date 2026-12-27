@@ -1,0 +1,23 @@
+---
+// Same nav on the home page and on article pages.
+const links = [
+  ['Field Notes', 'notes'],
+  ['Exploring', 'focus'],
+  ['The Lab', 'lab'],
+  ['On Stage', 'events'],
+  ['About', 'about'],
+  ['Join the Conversation', 'engage'],
+];
+---
+
+<nav aria-label="Main">
+  <div class="container">
+    <div class="nav-content">
+      <a href="/" class="logo" aria-label="DeJon Gaines, home">DG</a>
+      <div class="nav-links">
+        {links.map(([label, id]) => <a href={`/#${id}`}>{label}</a>)}
+        <button id="theme-toggle" class="theme-toggle" aria-label="Switch between dark and light mode">🌙</button>
+      </div>
+    </div>
+  </div>
+</nav>

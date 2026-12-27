@@ -1,33 +1,67 @@
 ---
-// Pages for posts written on this site. Articles hosted elsewhere and in-progress teasers get no page.
-import { getCollection, render } from 'astro:content';
+// Article page for notes written on this site.
+import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import SiteNav from '../../components/SiteNav.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { isoDay, longDate, readingTime, visibleNotes } from '../../data/notes';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('notes', ({ data }) => data.status === 'published' && !data.url);
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const own = (await visibleNotes()).filter((n) => !n.data.url);
+  return own.map((post, i) => ({ params: { slug: post.id }, props: { post, newer: own[i - 1], older: own[i + 1] } }));
 }
 
-const { post } = Astro.props;
+const { post, newer, older } = Astro.props;
+const { title, summary, date, question, discuss, image, draft } = post.data;
 const { Content } = await render(post);
-const date = post.data.date!;
 ---
 
-<Layout title={`${post.data.title} | DeJon Gaines`} description={post.data.summary}>
-  <main class="post">
-    <div class="container">
-      <p><a href="/#notes">Field Notes</a></p>
-      <h1>{post.data.title}</h1>
-      <p><time datetime={date.toISOString().slice(0, 10)}>{date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}</time></p>
-      <Content />
-    </div>
+<Layout title={`${title} | DeJon Gaines`} description={summary} image={image} article={isoDay(date)}>
+  <SiteNav />
+  <main>
+    <article class="post">
+      <p class="back"><a href="/#notes">Field Notes</a></p>
+      <h1>{title}</h1>
+      <p class="meta">
+        {draft && <strong>Draft. </strong>}
+        By DeJon Gaines · <time datetime={isoDay(date)}>{longDate(date)}</time> · {readingTime(post.body)}
+      </p>
+      <div class="body"><Content /></div>
+      {(question || discuss) && (
+        <aside aria-label="Join the discussion">
+          {question && <p class="question">{question}</p>}
+          {discuss && <a class="btn btn-primary" href={discuss} target="_blank" rel="noopener">Discuss on LinkedIn</a>}
+        </aside>
+      )}
+      {(newer || older) && (
+        <nav class="more" aria-label="More Field Notes">
+          {older && <a href={`/notes/${older.id}/`}><span>Previous</span>{older.data.title}</a>}
+          {newer && <a href={`/notes/${newer.id}/`} class="next"><span>Next</span>{newer.data.title}</a>}
+        </nav>
+      )}
+    </article>
   </main>
+  <SiteFooter />
 </Layout>
 
 <style>
-  .post { padding: 4rem 0; }
-  .post .container { max-width: 760px; }
-  .post h1 { font-size: 2.25rem; line-height: 1.25; margin: 1rem 0; }
-  .post a { color: var(--accent-color); }
-  .post :global(p), .post :global(li) { color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem; }
+  .post { max-width: 720px; margin: 0 auto; padding: 4rem 1.5rem; }
+  .back a { color: var(--accent-color); font-weight: 500; text-underline-offset: 4px; }
+  h1 { font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.2; margin: 1rem 0; text-wrap: balance; }
+  .meta { color: var(--text-muted); margin-bottom: 2.5rem; }
+  .body { font-size: 1.125rem; line-height: 1.8; }
+  .body :global(p), .body :global(ul), .body :global(ol), .body :global(blockquote) { color: var(--text-secondary); margin-bottom: 1.35rem; }
+  .body :global(ul), .body :global(ol) { padding-left: 1.4rem; }
+  .body :global(h2) { font-size: 1.6rem; margin: 2.5rem 0 1rem; padding: 0; }
+  .body :global(h2)::after { display: none; }
+  .body :global(h3) { font-size: 1.25rem; margin: 2rem 0 0.75rem; }
+  .body :global(strong) { color: var(--text-primary); }
+  .body :global(a) { color: var(--accent-color); }
+  .body :global(blockquote) { border-left: 3px solid var(--accent-color); padding-left: 1.25rem; }
+  aside { margin-top: 3rem; padding: 2rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; }
+  .question { font-size: 1.25rem; font-weight: 600; line-height: 1.5; margin-bottom: 1.25rem; }
+  .more { position: static; border: 0; background: none; padding: 0; margin-top: 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .more a { color: var(--text-primary); font-weight: 600; text-underline-offset: 4px; }
+  .more span { display: block; color: var(--text-muted); font-size: 0.9rem; font-weight: 400; }
+  .more .next { text-align: right; grid-column: 2; }
 </style>
