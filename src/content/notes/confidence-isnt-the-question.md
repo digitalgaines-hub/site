@@ -31,7 +31,7 @@ When the answers are mild, let the AI work, even when it's less than certain, an
 
 ## How this works in my own process
 
-I run an engineering process where AI does the building. A person scopes each request and releases it before the AI starts.
+I run an engineering process where AI does the building. A person scopes each request and approves it before the AI starts.
 
 Some decisions never go to the AI at all: production, spending, permissions, and how protected data is handled. Its confidence doesn't matter there. The AI can be completely right about a production change and it still waits, because somebody has to own the result.
 
