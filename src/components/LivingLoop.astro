@@ -1,6 +1,6 @@
 ---
 /**
- * The Living Loop — self-contained animated diagram for The Lab section.
+ * The Living Loop, self-contained animated diagram for The Lab section.
  *
  * Fully namespaced under `.living-loop`:
  *  - all custom properties are `--ll-*` so they cannot collide with the site
@@ -9,7 +9,7 @@
  *  - the class formerly named `.card` is `.ll-panel`, to avoid inheriting the
  *    site's global `.card` rule from Layout.astro
  *
- * The dark palette is intentional and identical in the site's light mode — it
+ * The dark palette is intentional and identical in the site's light mode, it
  * reads as a "screen within the page". Loop timings (2.2s inner lap, 24s outer
  * lap / release cadence) are load-bearing constants; do not retune them.
  * Zero dependencies, `prefers-reduced-motion` safe.
@@ -29,13 +29,13 @@
       <span class="path"></span>
       <span class="spacer"></span>
       <span class="chip ver">core <span id="ll-ver">v0.47</span></span>
-      <span class="chip live">● LIVE</span>
+      <span class="chip live">ILLUSTRATION</span>
     </div>
 
     <div class="main">
       <!-- ==================== VISUAL ==================== -->
       <div class="viz">
-        <svg viewBox="0 0 640 640" role="img" aria-label="A living diagram: a conversation ring orbits an AI reasoning core — knowledge, memory and tools — in under a second, while a slower improvement ring of capture, score, learn and improve feeds each cycle back into the core, which increments its version.">
+        <svg viewBox="0 0 640 640" role="img" aria-label="A living diagram: a conversation ring orbits an AI reasoning core, knowledge, memory and tools, while a slower improvement ring of capture, score, learn and improve feeds each cycle back into the core, which increments its version.">
           <defs>
             <radialGradient id="ll-glow" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#2fd57b" stop-opacity=".25"></stop>
@@ -120,7 +120,7 @@
           </g>
 
           <!-- ring labels -->
-          <text x="320" y="230" text-anchor="middle" class="ringlbl" fill="#2fd57b" opacity=".9">CONVERSATION · &lt;1s / LAP</text>
+          <text x="320" y="230" text-anchor="middle" class="ringlbl" fill="#2fd57b" opacity=".9">CONVERSATION · EVERY TURN</text>
           <text x="320" y="624" text-anchor="middle" class="ringlbl" fill="#f2b544" opacity=".9">IMPROVEMENT · EVERY LAP SHIPS A BETTER CORE</text>
         </svg>
       </div>
@@ -129,33 +129,34 @@
       <div class="tele">
         <div class="stats">
           <div class="stat"><div class="k">TURNS HANDLED</div><div class="v g" id="ll-turns">4,812</div></div>
-          <div class="stat"><div class="k">AVG LOOP</div><div class="v g" id="ll-loop">0.91<small>s</small></div></div>
+          <div class="stat"><div class="k">AVG LOOP</div><div class="v g" id="ll-loop">2.41<small>s</small></div></div>
           <div class="stat"><div class="k">QUALITY / RELEASE</div><div class="v a"><span class="sparkline" id="ll-spark">▂▃▃▄▅▅▆▆▇</span> <span id="ll-qual">96.2</span><span class="up">▲</span></div></div>
           <div class="stat"><div class="k">RELEASES SHIPPED</div><div class="v a" id="ll-rel">47</div></div>
         </div>
         <div class="logwrap">
           <div class="loghead"><span>TELEMETRY</span><span>tail -f loop.log</span></div>
           <div class="log" id="ll-log"></div>
-          <div class="simnote">// illustrative telemetry — simulated for this visual</div>
         </div>
       </div>
     </div>
 
     <div class="foot">
-      <span><b>Inner ring:</b> person ⇄ tech · under a second</span>
+      <span><b>Inner ring:</b> person ⇄ tech · every turn</span>
       <span><b>Outer ring:</b> tech → QA → tech · release over release</span>
-      <span><b>One architecture, two deployments</b> — enterprise · home lab</span>
+      <span><b>One pattern, two scales:</b> enterprise · home lab</span>
     </div>
   </div>
 </div>
+<p class="ll-note">This panel is an illustration. The numbers and log lines are simulated to show how the loop works. They are not live data.</p>
 
 <style>
+  .ll-note{max-width:1120px;margin:.9rem auto 0;color:var(--text-secondary);font-size:.95rem;line-height:1.6;text-align:center}
   .living-loop{
     --ll-panel:#090f0d;
     --ll-frame:#182420;
     --ll-text:#cfdcd4;
-    --ll-dim:#5c6f66;
-    --ll-faint:#39463f;
+    --ll-dim:#84988e;
+    --ll-faint:#7a8c83;
     --ll-green:#2fd57b;
     --ll-amber:#f2b544;
     --ll-blue:#4aa8e8;
@@ -168,10 +169,10 @@
     font-family:var(--ll-mono);
     line-height:1.6;
   }
-  .living-loop *{margin:0;padding:0;box-sizing:border-box}
+  .living-loop *{box-sizing:border-box}
 
   .ll-panel{width:100%;max-width:1120px;background:var(--ll-panel);border:1px solid var(--ll-frame);border-radius:12px;overflow:hidden;box-shadow:0 0 60px rgba(47,213,123,.04)}
-  /* the graphic stays dark in light mode — lift it off the white page */
+  /* the graphic stays dark in light mode, lift it off the white page */
   :global([data-theme="light"]) .ll-panel{border-color:#2c3a35;box-shadow:0 10px 34px rgba(0,0,0,.22)}
 
   /* header */
@@ -183,6 +184,8 @@
   .chip{font-size:10.5px;padding:3px 10px;border-radius:4px;border:1px solid;white-space:nowrap}
   .chip.live{color:var(--ll-green);border-color:rgba(47,213,123,.45);background:rgba(47,213,123,.08)}
   .chip.ver{color:var(--ll-amber);border-color:rgba(242,181,68,.45);background:rgba(242,181,68,.08)}
+
+  @media (max-width:560px){.chip.ver{display:none}.bar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.bar .path,.bar .spacer{display:none}.bar .chip.live{margin-left:auto}}
 
   /* layout */
   .main{display:grid;grid-template-columns:1.35fr 1fr;gap:0}
@@ -215,7 +218,6 @@
   .log :global(.learn){color:var(--ll-blue)}
   .log :global(.ship){color:var(--ll-purple);font-weight:600}
   .log :global(.ev){color:var(--ll-dim);font-style:italic}
-  .simnote{padding:6px 16px 10px;font-size:9.5px;color:var(--ll-faint);letter-spacing:.06em}
 
   .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 18px;font-size:11px;color:var(--ll-dim);border-top:1px solid var(--ll-frame)}
   .foot b{color:var(--ll-text);font-weight:600}
@@ -254,9 +256,9 @@
   var blocks='▁▂▃▄▅▆▇█';
 
   var langs=['en-US','en-US','en-US','es-MX','es-MX','fr-CA'];
-  var intents=['reschedule appt','refill status','benefits question','after-hours triage','billing inquiry','address change','new-patient intake','callback request'];
-  var evidence=['"…moved to 8:15 tomorrow, does that work?"','"…your refill was sent to the pharmacy today."','"…that visit is covered under your plan."','"…let me get a nurse on with us right now."','"…the confirmation text is on its way."','"…no wait — I can book that for you now."'];
-  var learns=['pattern +1 (after-hours reschedule) → refinement queued','routing gap: billing→human at 2 turns, was 4 → queued','new phrase variant mapped to refill intent → queued','escalation earlier on frustration cues → queued'];
+  var intents=['order status','change a booking','password reset','billing question','address change','delivery window','plan options','callback request'];
+  var evidence=['"I moved that to 8:15 tomorrow. Does that work?"','"Your order left the warehouse today."','"Let me bring a person in to help with that."','"The confirmation text is on its way."','"I can book that for you now."'];
+  var learns=['pattern +1 (evening booking changes) → refinement queued','routing gap: billing→human at 2 turns, was 4 → queued','new phrase mapped to order status → queued','escalation earlier on frustration cues → queued'];
 
   function ts(){ var d=new Date(); return '['+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+']'; }
   function ri(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
@@ -287,15 +289,15 @@
   // a timer, so the on-load seed can build a backlog without waiting them out.
   function callTurn(immediate){
     turns++;
-    var stt=ri(140,260), rz=ri(380,720), tts=ri(120,210);
+    var stt=ri(140,260), rz=ri(1500,2100), tts=ri(180,320);
     var total=((stt+rz+tts)/1000).toFixed(2);
     line('call','turn#'+turns+'  '+pick(langs)+'  '+pick(intents)+'  · stt '+stt+'ms · reason '+rz+'ms · tts '+tts+'ms  ▸ '+total+'s ✓');
     turnsEl.textContent=fmt(turns);
-    loopEl.innerHTML=(0.82+Math.random()*0.16).toFixed(2)+'<small>s</small>';
+    loopEl.innerHTML=(2.25+Math.random()*0.35).toFixed(2)+'<small>s</small>';
     var t=turns;
     if(Math.random()<0.65){
       var sc=ri(88,99);
-      var qa=function(){ line('qa','qa: turn#'+t+' scored '+sc+'/100 — <span class="ev">'+pick(evidence)+'</span>'); };
+      var qa=function(){ line('qa','qa: turn#'+t+' scored '+sc+'/100: <span class="ev">'+pick(evidence)+'</span>'); };
       immediate ? qa() : setTimeout(qa, 900);
     }
     if(Math.random()<0.28){
