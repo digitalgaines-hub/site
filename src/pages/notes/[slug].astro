@@ -1,0 +1,33 @@
+---
+// Pages for posts written on this site. Articles hosted elsewhere and in-progress teasers get no page.
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('notes', ({ data }) => data.status === 'published' && !data.url);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.date!;
+---
+
+<Layout title={`${post.data.title} | DeJon Gaines`} description={post.data.summary}>
+  <main class="post">
+    <div class="container">
+      <p><a href="/#notes">Field Notes</a></p>
+      <h1>{post.data.title}</h1>
+      <p><time datetime={date.toISOString().slice(0, 10)}>{date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}</time></p>
+      <Content />
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .post { padding: 4rem 0; }
+  .post .container { max-width: 760px; }
+  .post h1 { font-size: 2.25rem; line-height: 1.25; margin: 1rem 0; }
+  .post a { color: var(--accent-color); }
+  .post :global(p), .post :global(li) { color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem; }
+</style>
