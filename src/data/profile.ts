@@ -15,6 +15,5 @@ export const PROOF = [
 // Unpublished ideas, shown as plain text under "On My Desk".
 export const DESK = [
   'Enterprises Buy AI. People Adopt It.',
-  'What Happened When a Local AI Sorted 34,000 of My Photos',
-  'The Kitchen-Table Datacenter',
+  "My AI Engineer Can't Ship Without Me",
 ];

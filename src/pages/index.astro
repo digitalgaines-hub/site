@@ -1,11 +1,10 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import LivingLoop from '../components/LivingLoop.astro';
+import HowIBuild from '../components/HowIBuild.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteNav from '../components/SiteNav.astro';
 import events from '../data/events.json';
-import lab from '../data/lab.json';
 import { isoDay, longDate, readingTime, visibleNotes } from '../data/notes';
 import { DESCRIPTION, DESK, EMAIL, LINKEDIN, PROOF, ROLE, TITLE } from '../data/profile';
 import heroWide from '../assets/hero-wide.jpg';
@@ -31,9 +30,6 @@ const recent = byDate.filter((e) => (e.end ?? e.start) < today);
 const notes = await visibleNotes();
 const featured = notes.find((n) => !n.data.url);
 const earlier = notes.filter((n) => n !== featured);
-
-// The Lab always shows the newest run in lab.json.
-const run = [...lab].sort((a, b) => b.date.localeCompare(a.date))[0];
 ---
 
 <Layout title={TITLE} description={DESCRIPTION}>
@@ -138,17 +134,39 @@ const run = [...lab].sort((a, b) => b.date.localeCompare(a.date))[0];
 
     <section class="ai-lab" id="lab">
       <div class="container reveal">
-        <h2>The Lab</h2>
+        <h2>How I Build with AI</h2>
         <p class="lab-intro">
-          I test AI on real jobs at home and write down what happened, including what went wrong. The machine is a Lenovo ThinkStation PGX with 128GB of unified memory, built on the same NVIDIA chip as the DGX Spark.
+          AI does the building. People make the decisions. Every request starts with a person, gets scoped by a person, and is released before any AI touches it. Nothing goes live until a person approves it.
         </p>
-        <p class="lab-intro">{run.summary}</p>
 
-        <LivingLoop run={run} />
+        <HowIBuild />
+
+        <div class="rules">
+          <div>
+            <h3>No release, no work</h3>
+            <p>The AI only works on what a person has released. A request sitting in the queue is not permission.</p>
+          </div>
+          <div>
+            <h3>Unclear means ask</h3>
+            <p>When a rule is missing, the AI stops, lays out the options and waits. It does not guess.</p>
+          </div>
+          <div>
+            <h3>Some decisions stay with people</h3>
+            <p>Production, spending, permissions and protected data always come back to a person, however sure the AI is.</p>
+          </div>
+          <div>
+            <h3>It all goes on the record</h3>
+            <p>Every request, change and approval is tracked in Azure DevOps, so every change can be traced back to the person who released it.</p>
+          </div>
+        </div>
 
         <div class="lessons">
           <h3 class="group-label">What I learned</h3>
-          <ol>{run.lessons.map((l) => <li>{l}</li>)}</ol>
+          <ol>
+            <li>Vague requests come back wrong. Say what done looks like before the work starts.</li>
+            <li>Check the result yourself. Don't rely on the AI's summary of its own work.</li>
+            <li>Test the case you skipped last time, not only the one you know works.</li>
+          </ol>
         </div>
       </div>
     </section>
@@ -191,7 +209,7 @@ const run = [...lab].sort((a, b) => b.date.localeCompare(a.date))[0];
               I have spent more than twenty years leading technology transformation for organizations in healthcare, financial services, government, telecom and retail. The lesson has not changed: transformation is about timing, scale and people, and technology comes after that.
             </p>
             <p>
-              I stay hands-on. I run my own AI lab at home, so what I write comes from systems I have built and lived with.
+              I stay hands-on. I run my own AI lab, so what I write comes from systems I have built and lived with.
             </p>
             <p class="credentials">McKinsey Executive Leadership Program · Lexington, Kentucky</p>
           </div>
@@ -337,7 +355,11 @@ const run = [...lab].sort((a, b) => b.date.localeCompare(a.date))[0];
   .desk { list-style: none; }
   .desk li { color: var(--text-secondary); font-size: 1.05rem; padding: 0.35rem 0; }
 
-  .lessons { max-width: 860px; margin: 2.5rem auto 0; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.75rem 3rem; max-width: 1000px; margin: 2.5rem auto 0; }
+  .rules h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; }
+  .rules p { color: var(--text-secondary); line-height: 1.7; }
+
+  .lessons { max-width: 1000px; margin: 2.5rem auto 0; }
   .lessons ol { padding-left: 1.3rem; display: grid; gap: 0.75rem; }
   .lessons li { color: var(--text-secondary); line-height: 1.7; }
   .group-label { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 0 0 1rem; }
